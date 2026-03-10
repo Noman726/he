@@ -1,0 +1,285 @@
+Practical 4 – AWS Lambda Function
+
+Aim: Create and test a Lambda function in AWS using Python.
+
+Step 1 – Open AWS Console
+	1.	Go to AWS Console.
+	2.	Search AWS Lambda in the services search bar.
+
+Step 2 – Create Function
+	3.	Click Create Function.
+	4.	Select Author from Scratch.
+	5.	Enter function name: prac4.
+
+Step 3 – Select Runtime
+	6.	In Runtime select Python 3.13.
+	7.	Keep architecture as default.
+	8.	Enable Durable Execution (if option available).
+	9.	Click Create Function.
+
+
+
+
+Step 4 – Write Lambda Code
+	10.	Scroll to Code Section.
+	11.	Replace default code with:
+import json
+import logging
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+def lambda_handler(event, context):
+    length = event['length']
+    width = event['width']
+    
+    area = calculateArea(length, width)
+    
+    print(f"area: {area}")
+    logger.info(f"cloudwatch logs group: {context.log_group_name}")
+    
+    data = {
+        "area": area
+    }
+    return json.dumps(data)
+
+def calculateArea(length, width):
+    return length * width
+
+Step 5 – Deploy Function
+	12.	Click Deploy.
+
+Step 6 – Create Test Event
+	13.	Click Test.
+	14.	Create new test event.
+	15.	Enter JSON input:
+
+{
+"length": 10,
+"width": 5
+}
+
+16.	Save event name as prac4.
+
+Step 7 – Execute Function
+	17.	Click Invoke/Test.
+	18.	Output showing area calculation will appear.
+
+Step 8 – Delete Function
+	19.	Go to Actions → Delete.
+	20.	Type confirm to delete the function.
+
+⸻
+
+Practical 5 – Secure AWS Networking
+
+Aim: Configure secure networking using VPC.
+
+Step 1 – Create VPC
+	1.	Open Amazon VPC service.
+	2.	Click Create VPC.
+
+Step 2 – Create Subnets
+	3.	Create Public Subnet.
+	4.	Create Private Subnet.
+
+Step 3 – Create Route Tables
+	5.	Create Public Route Table.
+	6.	Create Private Route Table.
+
+Step 4 – Associate Subnets
+	7.	Associate Public Route Table → Public Subnet.
+	8.	Associate Private Route Table → Private Subnet.
+
+Step 5 – Create Internet Gateway
+	9.	Create Internet Gateway (IGW).
+	10.	Attach IGW to your VPC.
+
+Step 6 – Create NAT Gateway
+	11.	Create NAT Gateway.
+	12.	Attach NAT Gateway to Public Subnet.
+
+Step 7 – Update Public Route Table
+
+0.0.0.0/0 → Internet Gateway
+
+Private
+0.0.0.0/0 → NAT Gateway
+
+Step 9 – Create Security Groups
+	15.	Create Public Security Group.
+	16.	Create Private Security Group.
+
+Step 10 – Create Key Pair
+	17.	Generate Key Pair for SSH access.
+
+Step 11 – Create IAM Role
+	18.	Create IAM Role for EC2 permissions.
+
+Step 12 – Launch EC2 Instances
+	19.	Launch EC2 in Public Subnet.
+	20.	Launch EC2 in Private Subnet.
+
+Step 13 – Configure Security Rules
+	21.	Public Security Group → allow SSH from local computer.
+	22.	Private Security Group → allow SSH from Public Instance.
+
+Step 14 – Connect Using SSH
+
+icacls vpc-kp.pem /inheritance:r
+icacls vpc-kp.pem /grant user:r
+
+ssh -i "vpc-kp.pem" ubuntu@public-ip
+
+Practical 6 – Install Jenkins and Execute Python Code
+
+Aim: Install Jenkins and run a Python build.
+
+Step 1 – Install Java
+	1.	Download Amazon Corretto JDK 21.
+	2.	Install it.
+
+Step 2 – Install Jenkins
+	3.	Download Jenkins.
+	4.	Install Jenkins.
+
+Step 3 – Unlock Jenkins
+
+http://localhost:8080
+
+Enter initial password from Jenkins installation folder.
+
+Step 4 – Install Plugins
+	7.	Install recommended plugins.
+
+Step 5 – Create Users
+	8.	Create Admin user.
+	9.	Create Second user.
+
+Step 6 – Set Permissions
+	10.	Give Overall Read permission to second user.
+
+Step 7 – Create Project
+	11.	Click New Item.
+	12.	Select Freestyle Project.
+
+Step 8 – Configure Build
+	13.	Add Python script in build step.
+
+Step 9 – Run Build
+	14.	Click Build Now.
+	15.	Check Console Output.
+
+⸻
+
+Practical 7 – Install Apache Tomcat with Jenkins
+
+Aim: Deploy file using Tomcat and Jenkins pipeline.
+
+Step 1 – Install Tomcat
+	1.	Download Apache Tomcat.
+
+C:\apache-tomcat
+Step 2 – Change Port Number
+	3.	Open server.xml.
+8080 → 8081
+
+Step 3 – Set Java Path
+	5.	Configure JAVA_HOME environment variable.
+
+Step 4 – Start Tomcat
+	6.	Run startup.bat.
+
+Step 5 – Test Server
+	7.	Open browser:
+http://localhost:8081
+
+Step 6 – Start Jenkins
+	8.	Start Jenkins server.
+
+Step 7 – Create Pipeline Script
+
+node{
+    stage('DEV')
+
+    stage('QA'){
+        input 'IS QA DEPLOY?'
+    }
+
+    stage('DEPLOY TO PROD'){
+        bat 'xcopy C:\\Users\\user\\Documents\\jenkin-tomcat\\hehe.html C:\\apache-tomcat-11.0.18\\webapps\\ROOT /E /I /Y'
+    }
+}
+
+Step 8 – Build Project
+	9.	Click Build Now.
+
+⸻
+
+Practical 8 – GitHub CI Pipeline with Jenkins
+
+Aim: Connect GitHub repository to Jenkins pipeline.
+
+Step 1 – Create Repository
+	1.	Open GitHub.
+	2.	Click New Repository.
+	3.	Upload index.html.
+
+Step 2 – Open Jenkins
+
+http://localhost:8080
+Step 3 – Install Plugins
+	5.	Go to Manage Jenkins → Plugins.
+	6.	Install:
+
+	•	Git Plugin
+	•	GitHub Integration Plugin
+
+Step 4 – Restart Jenkins
+	7.	Restart Jenkins.
+
+Step 5 – Create Pipeline Job
+	8.	Click New Item.
+	9.	Name: GitHub-CI.
+	10.	Select Pipeline.
+
+Step 6 – Connect to GitHub
+	11.	Pipeline Definition → Pipeline script from SCM.
+	12.	SCM: Git.
+	13.	Paste GitHub repository URL.
+	14.	Branch: */main.
+	15.	Script Path: Jenkinsfile.
+
+Step 7 – Create Jenkinsfile
+pipeline {
+    agent any
+
+    stages {
+
+        stage('DEV') {
+            steps {
+                echo "Development Stage"
+            }
+        }
+
+        stage('QA') {
+            steps {
+                input "Deploy to QA?"
+            }
+        }
+
+        stage('DEPLOY TO PROD') {
+            steps {
+                bat '''
+                xcopy index.html C:\\apache-tomcat-11.0.18\\webapps\\ROOT /E /I /Y
+                '''
+            }
+        }
+    }
+}
+
+Step 8 – Build Project
+	16.	Click Build Now.
+
+Step 9 – Verify Deployment
+	17.	Open browser and check deployed website.
